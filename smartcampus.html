@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Campus Administration</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #4f6ef7;
+      --primary-dark: #3a55d4;
+      --primary-soft: #eef1ff;
+      --accent: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+      --bg: #f0f4ff;
+      --sidebar-bg: #1e2a4a;
+      --sidebar-text: #c8d3f0;
+      --card-bg: rgba(255,255,255,0.75);
+      --card-border: rgba(255,255,255,0.4);
+      --text: #1a2340;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 24px rgba(79,110,247,0.08);
+      --radius: 14px;
+    }
+
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    h1,h2,h3,h4,h5,h6 { font-family: 'Poppins', sans-serif; font-weight: 700; }
+
+    /* AUTH */
+    .auth-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #dde8ff 0%, #f0eeff 100%); padding: 1rem; }
+    .auth-card { background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); border: 1px solid var(--card-border); border-radius: 22px; padding: 2.5rem; width: 100%; max-width: 420px; box-shadow: 0 8px 40px rgba(79,110,247,0.15); }
+    .auth-logo { text-align: center; margin-bottom: 2rem; }
+    .auth-logo .logo-icon { width: 60px; height: 60px; background: linear-gradient(135deg, var(--primary), #7c3aed); border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-bottom: 0.75rem; }
+    .auth-logo h1 { font-size: 1.6rem; color: var(--text); }
+    .auth-logo p { font-size: 0.85rem; color: var(--muted); font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 400; }
+    .form-group { margin-bottom: 1.1rem; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text); margin-bottom: 0.4rem; }
+    .form-input { width: 100%; padding: 0.65rem 0.9rem; border: 1.5px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 0.9rem; color: var(--text); background: rgba(255,255,255,0.9); outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+    .form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,110,247,0.12); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.7rem 1.4rem; border-radius: 10px; border: none; font-family: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(79,110,247,0.35); }
+    .btn-outline { background: transparent; border: 1.5px solid rgba(255,255,255,0.25); color: #fff; width: 100%; }
+    .btn-outline:hover { background: rgba(255,255,255,0.1); }
+    .btn-ai { background: linear-gradient(135deg, var(--primary), #7c3aed); color: #fff; width: 100%; }
+    .btn-ai:hover { opacity: 0.9; transform: translateY(-1px); }
+    .auth-footer { text-align: center; margin-top: 1.25rem; font-size: 0.83rem; color: var(--muted); }
+    .auth-footer a { color: var(--primary); font-weight: 600; text-decoration: none; cursor: pointer; }
+    .auth-footer a:hover { text-decoration: underline; }
+    .error-msg { background: #fef2f2; border: 1px solid #fecaca; color: var(--red); font-size: 0.83rem; padding: 0.65rem 0.9rem; border-radius: 8px; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .select-input { width: 100%; padding: 0.65rem 0.9rem; border: 1.5px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 0.9rem; color: var(--text); background: rgba(255,255,255,0.9); outline: none; cursor: pointer; }
+    .select-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,110,247,0.12); }
+    .onboarding-card { max-width: 500px; }
+    .onboarding-card h2 { font-size: 1.4rem; margin-bottom: 0.35rem; }
+    .onboarding-card .sub { font-size: 0.88rem; color: var(--muted); margin-bottom: 1.5rem; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 400; }
+
+    /* DASHBOARD */
+    .dashboard { display: flex; min-height: 100vh; }
+    .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 256px; background: var(--sidebar-bg); display: flex; flex-direction: column; z-index: 50; transition: transform 0.3s ease; }
+    .sidebar-header { padding: 1.5rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; justify-content: space-between; }
+    .sidebar-brand { display: flex; align-items: center; gap: 0.6rem; }
+    .sidebar-brand .brand-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary), #7c3aed); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .sidebar-brand span { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 1rem; color: #fff; }
+    .sidebar-close-btn { display: none; background: none; border: none; color: var(--sidebar-text); cursor: pointer; padding: 4px; border-radius: 6px; font-size: 1rem; }
+    .sidebar-nav { flex: 1; padding: 1rem 0.75rem; overflow-y: auto; }
+    .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1rem; border-radius: 10px; color: var(--sidebar-text); cursor: pointer; font-size: 0.88rem; font-weight: 500; transition: all 0.18s; margin-bottom: 2px; border: none; background: none; width: 100%; text-align: left; }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-item.active { background: var(--primary); color: #fff; }
+    .sidebar-footer { padding: 1rem 0.75rem; border-top: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 0.5rem; }
+    .main-content { margin-left: 256px; flex: 1; min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar { position: sticky; top: 0; z-index: 40; background: rgba(240,244,255,0.88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0.9rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .topbar-left { display: flex; align-items: center; gap: 0.75rem; }
+    .hamburger-btn { display: none; background: none; border: none; cursor: pointer; padding: 6px; border-radius: 8px; color: var(--text); }
+    .hamburger-btn:hover { background: var(--primary-soft); }
+    .topbar h2 { font-size: 1.3rem; color: var(--text); }
+    .topbar-right { display: flex; align-items: center; gap: 0.5rem; }
+    .icon-btn { background: none; border: none; cursor: pointer; padding: 7px; border-radius: 8px; color: var(--muted); transition: all 0.18s; display: flex; align-items: center; font-size: 1.1rem; }
+    .icon-btn:hover { background: var(--primary-soft); color: var(--primary); }
+    .page-content { padding: 1.5rem; flex: 1; }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 49; }
+
+    /* CARDS & LAYOUT */
+    .glass-card { background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid var(--card-border); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+    .stat-card { padding: 1.25rem 1.5rem; display: flex; align-items: flex-start; justify-content: space-between; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.25rem; }
+    .stat-value { font-size: 1.7rem; font-family: 'Poppins', sans-serif; font-weight: 700; color: var(--text); }
+    .stat-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .welcome-card { padding: 2rem; background: linear-gradient(135deg, rgba(79,110,247,0.12), rgba(124,58,237,0.08)); margin-bottom: 1.25rem; }
+    .welcome-card h3 { font-size: 1.4rem; margin-bottom: 0.3rem; }
+    .welcome-card p { color: var(--muted); font-size: 0.9rem; }
+    .section-title { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 0.9rem; font-family: 'Poppins', sans-serif; }
+    .card-padded { padding: 1.25rem 1.5rem; }
+    .list-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: rgba(255,255,255,0.55); border-radius: 10px; margin-bottom: 0.5rem; font-size: 0.87rem; }
+    .list-item:last-child { margin-bottom: 0; }
+    .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.74rem; font-weight: 600; }
+    .badge-green { background: #dcfce7; color: #16a34a; }
+    .badge-amber { background: #fef9c3; color: #ca8a04; }
+    .badge-red { background: #fee2e2; color: #dc2626; }
+    .badge-blue { background: #dbeafe; color: #2563eb; }
+    .badge-purple { background: #f3e8ff; color: #9333ea; }
+    .space-y > * + * { margin-top: 1.25rem; }
+    .progress-bar { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .progress-fill { height: 100%; border-radius: 99px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th { padding: 0.65rem 1rem; text-align: left; font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1.5px solid var(--border); }
+    td { padding: 0.85rem 1rem; border-bottom: 1px solid rgba(226,232,240,0.6); color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(79,110,247,0.04); }
+
+    /* AI MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); backdrop-filter: blur(4px); z-index: 100; display: flex; align-items: flex-end; justify-content: flex-end; padding: 1.5rem; }
+    .ai-modal { background: #fff; border-radius: 20px; width: 380px; max-height: 560px; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(79,110,247,0.25); overflow: hidden; animation: slideUp 0.3s ease; }
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .ai-header { padding: 1rem 1.25rem; background: linear-gradient(135deg, var(--primary), #7c3aed); color: #fff; display: flex; align-items: center; justify-content: space-between; }
+    .ai-header .ai-name { font-weight: 700; font-size: 0.95rem; }
+    .ai-header .ai-sub { font-size: 0.75rem; opacity: 0.8; }
+    .ai-header button { background: none; border: none; color: #fff; cursor: pointer; opacity: 0.8; font-size: 1rem; }
+    .ai-header button:hover { opacity: 1; }
+    .ai-messages { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .msg { max-width: 82%; font-size: 0.85rem; line-height: 1.55; }
+    .msg-bot { align-self: flex-start; background: var(--primary-soft); color: var(--text); padding: 0.65rem 0.9rem; border-radius: 14px 14px 14px 2px; }
+    .msg-user { align-self: flex-end; background: var(--primary); color: #fff; padding: 0.65rem 0.9rem; border-radius: 14px 14px 2px 14px; }
+    .ai-input-row { display: flex; gap: 0.5rem; padding: 0.9rem; border-top: 1px solid var(--border); }
+    .ai-input-row input { flex: 1; padding: 0.6rem 0.9rem; border: 1.5px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 0.87rem; outline: none; color: var(--text); }
+    .ai-input-row input:focus { border-color: var(--primary); }
+    .ai-send-btn { background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 0.6rem 0.9rem; cursor: pointer; font-size: 0.87rem; font-weight: 600; transition: background 0.2s; }
+    .ai-send-btn:hover { background: var(--primary-dark); }
+    .typing-dot { display: inline-block; width: 7px; height: 7px; background: var(--muted); border-radius: 50%; margin: 0 2px; animation: blink 1.2s infinite; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%,80%,100% { opacity: 0.15; } 40% { opacity: 1; } }
+
+    .hidden { display: none !important; }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-close-btn { display: block; }
+      .sidebar-overlay.open { display: block; }
+      .main-content { margin-left: 0; }
+      .hamburger-btn { display: flex; }
+      .grid-4 { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .page-content { padding: 1rem; }
+      .auth-card { padding: 1.75rem 1.25rem; }
+      .ai-modal { width: calc(100vw - 2rem); }
+      .stat-value { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="screen-login" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">&#x1F393;</div>
+      <h1>Smart Campus</h1>
+      <p>Administration Portal</p>
+    </div>
+    <div id="login-error" class="error-msg hidden">&#x26A0;&#xFE0F; <span id="login-error-text"></span></div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input id="login-email" class="form-input" type="email" placeholder="you@example.com" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input id="login-password" class="form-input" type="password" placeholder="Min. 6 characters" onkeydown="if(event.key==='Enter')handleLogin()" />
+    </div>
+    <button class="btn btn-primary" onclick="handleLogin()">Sign In</button>
+    <div class="auth-footer">Don't have an account? <a onclick="showScreen('screen-signup')">Sign up</a></div>
+  </div>
+</div>
+
+<!-- SIGNUP -->
+<div id="screen-signup" class="auth-screen hidden">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">&#x1F393;</div>
+      <h1>Create Account</h1>
+      <p>Join Smart Campus Portal</p>
+    </div>
+    <div id="signup-error" class="error-msg hidden">&#x26A0;&#xFE0F; <span id="signup-error-text"></span></div>
+    <div class="form-group">
+      <label>Full Name</label>
+      <input id="signup-name" class="form-input" type="text" placeholder="Your full name" />
+    </div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input id="signup-email" class="form-input" type="email" placeholder="you@example.com" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input id="signup-password" class="form-input" type="password" placeholder="Min. 6 characters" onkeydown="if(event.key==='Enter')handleSignup()" />
+    </div>
+    <button class="btn btn-primary" onclick="handleSignup()">Create Account</button>
+    <div class="auth-footer">Already have an account? <a onclick="showScreen('screen-login')">Sign in</a></div>
+  </div>
+</div>
+
+<!-- ONBOARDING -->
+<div id="screen-onboarding" class="auth-screen hidden">
+  <div class="auth-card onboarding-card">
+    <h2>Complete Your Profile</h2>
+    <p class="sub">Help us personalise your experience</p>
+    <div class="form-group">
+      <label>Current Year</label>
+      <select id="ob-year" class="select-input">
+        <option value="">Select year</option>
+        <option>First Year</option><option>Second Year</option><option>Third Year</option><option>Final Year</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Semester</label>
+      <select id="ob-semester" class="select-input">
+        <option value="">Select semester</option>
+        <option value="1">Semester 1</option><option value="2">Semester 2</option><option value="3">Semester 3</option>
+        <option value="4">Semester 4</option><option value="5">Semester 5</option><option value="6">Semester 6</option>
+        <option value="7">Semester 7</option><option value="8">Semester 8</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Branch / Department</label>
+      <select id="ob-branch" class="select-input">
+        <option value="">Select branch</option>
+        <option>Computer Science &amp; Engineering</option><option>Information Technology</option>
+        <option>Electronics &amp; Communication</option><option>Mechanical Engineering</option>
+        <option>Civil Engineering</option><option>Electrical Engineering</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="handleOnboarding()">Continue to Dashboard</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="screen-dashboard" class="hidden">
+  <div class="dashboard">
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <div class="brand-icon">&#x1F393;</div>
+          <span>Smart Campus</span>
+        </div>
+        <button class="sidebar-close-btn" onclick="closeSidebar()">&#x2715;</button>
+      </div>
+      <nav class="sidebar-nav" id="sidebar-nav"></nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-ai" onclick="toggleAI()">&#x1F4AC; AI Assistant</button>
+        <button class="btn btn-outline" onclick="handleLogout()">&#x1F6AA; Logout</button>
+      </div>
+    </aside>
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="hamburger-btn" onclick="openSidebar()">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h2 id="topbar-title">Dashboard</h2>
+        </div>
+        <div class="topbar-right">
+          <button class="icon-btn" title="Notifications">&#x1F514;</button>
+          <button class="icon-btn" title="Profile" onclick="navigate('profile')">&#x2699;&#xFE0F;</button>
+        </div>
+      </header>
+      <div class="page-content" id="page-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- AI MODAL -->
+<div id="ai-modal" class="modal-overlay hidden">
+  <div class="ai-modal">
+    <div class="ai-header">
+      <div>
+        <div class="ai-name">&#x1F916; Campus AI Assistant</div>
+        <div class="ai-sub">Ask me anything about campus life</div>
+      </div>
+      <button onclick="toggleAI()">&#x2715;</button>
+    </div>
+    <div class="ai-messages" id="ai-messages"></div>
+    <div class="ai-input-row">
+      <input id="ai-input" type="text" placeholder="Ask a question..." onkeydown="if(event.key==='Enter')sendAI()" />
+      <button class="ai-send-btn" onclick="sendAI()">Send</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── STATE ── */
+var currentUser = null;
+var userProfile = null;
+var activeSection = 'home';
+var aiMessages = [];
+var aiOpen = false;
+
+var menuItems = [
+  { id: 'home',        label: 'Dashboard',             icon: '🏠' },
+  { id: 'timetable',   label: 'Timetable',              icon: '📅' },
+  { id: 'events',      label: 'Events & Notices',       icon: '🔔' },
+  { id: 'results',     label: 'Results & Performance',  icon: '📊' },
+  { id: 'assignments', label: 'Assignments & Notes',    icon: '📚' },
+  { id: 'fees',        label: 'Fees & Admin',           icon: '💰' },
+  { id: 'complaints',  label: 'Complaint Box',          icon: '💬' },
+  { id: 'profile',     label: 'Profile',                icon: '👤' },
+];
+
+/* ── SCREEN ── */
+function showScreen(id) {
+  ['screen-login','screen-signup','screen-onboarding','screen-dashboard'].forEach(function(s) {
+    document.getElementById(s).classList.add('hidden');
+  });
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function showError(form, msg) {
+  var el = document.getElementById(form + '-error');
+  document.getElementById(form + '-error-text').textContent = msg;
+  el.classList.remove('hidden');
+  setTimeout(function() { el.classList.add('hidden'); }, 4000);
+}
+
+/* ── AUTH ── */
+function handleLogin() {
+  var email = document.getElementById('login-email').value.trim();
+  var password = document.getElementById('login-password').value;
+  if (!email || !password) { showError('login', 'Please fill in all fields.'); return; }
+  if (password.length < 6) { showError('login', 'Password must be at least 6 characters.'); return; }
+  currentUser = { uid: 'user-' + Date.now(), email: email };
+  var saved = localStorage.getItem('campus_profile_' + email);
+  if (saved) {
+    userProfile = JSON.parse(saved);
+    initDashboard(); showScreen('screen-dashboard');
+  } else {
+    showScreen('screen-onboarding');
+  }
+}
+
+function handleSignup() {
+  var name = document.getElementById('signup-name').value.trim();
+  var email = document.getElementById('signup-email').value.trim();
+  var password = document.getElementById('signup-password').value;
+  if (!name || !email || !password) { showError('signup', 'Please fill in all fields.'); return; }
+  if (password.length < 6) { showError('signup', 'Password must be at least 6 characters.'); return; }
+  currentUser = { uid: 'user-' + Date.now(), email: email, displayName: name };
+  showScreen('screen-onboarding');
+}
+
+function handleOnboarding() {
+  var year = document.getElementById('ob-year').value;
+  var semester = document.getElementById('ob-semester').value;
+  var branch = document.getElementById('ob-branch').value;
+  if (!year || !semester || !branch) { alert('Please fill in all fields.'); return; }
+  userProfile = {
+    fullName: currentUser.displayName || currentUser.email.split('@')[0],
+    email: currentUser.email,
+    currentYear: year,
+    semester: parseInt(semester),
+    branch: branch
+  };
+  localStorage.setItem('campus_profile_' + currentUser.email, JSON.stringify(userProfile));
+  initDashboard(); showScreen('screen-dashboard');
+}
+
+function handleLogout() {
+  currentUser = null; userProfile = null;
+  document.getElementById('login-email').value = '';
+  document.getElementById('login-password').value = '';
+  showScreen('screen-login');
+}
+
+/* ── DASHBOARD ── */
+function initDashboard() { renderSidebarNav(); navigate('home'); }
+
+function renderSidebarNav() {
+  document.getElementById('sidebar-nav').innerHTML = menuItems.map(function(item) {
+    return '<button class="nav-item' + (item.id === activeSection ? ' active' : '') + '" onclick="navigate(\'' + item.id + '\')" id="nav-' + item.id + '">' +
+      '<span>' + item.icon + '</span><span>' + item.label + '</span></button>';
+  }).join('');
+}
+
+function navigate(section) {
+  activeSection = section;
+  menuItems.forEach(function(m) {
+    var btn = document.getElementById('nav-' + m.id);
+    if (btn) btn.classList.toggle('active', m.id === section);
+  });
+  var item = menuItems.find(function(m) { return m.id === section; });
+  document.getElementById('topbar-title').textContent = item ? item.label : 'Dashboard';
+  document.getElementById('page-content').innerHTML = getSectionHTML(section);
+  closeSidebar();
+}
+
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebar-overlay').classList.add('open');
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+
+/* ── SECTIONS ── */
+function getSectionHTML(section) {
+  var map = { home: renderHome, timetable: renderTimetable, events: renderEvents, results: renderResults, assignments: renderAssignments, fees: renderFees, complaints: renderComplaints, profile: renderProfile };
+  return map[section] ? map[section]() : '<p>Section not found.</p>';
+}
+
+function renderHome() {
+  var stats = [
+    { label: 'Attendance', value: '92%', icon: '✅', bg: '#dcfce7' },
+    { label: 'Upcoming Exams', value: '3', icon: '⚠️', bg: '#fef9c3' },
+    { label: 'Pending Tasks', value: '5', icon: '⏰', bg: '#dbeafe' },
+    { label: 'GPA', value: '3.8', icon: '🏆', bg: '#f3e8ff' }
+  ];
+  var schedule = [
+    { time: '09:00 AM', subject: 'Data Structures', room: 'A-201' },
+    { time: '11:00 AM', subject: 'Web Development', room: 'Lab-3' },
+    { time: '02:00 PM', subject: 'Database Management', room: 'B-105' }
+  ];
+  var notices = ['Midterm exams scheduled for next month', 'New library hours: 8 AM – 10 PM', 'Scholarship applications now open', 'Hackathon registrations closing soon'];
+
+  return '<div class="space-y">' +
+    '<div class="glass-card welcome-card"><h3>Welcome back, ' + (userProfile && userProfile.fullName ? userProfile.fullName : 'Student') + '! 👋</h3>' +
+    '<p>' + (userProfile ? userProfile.currentYear + ' &bull; Semester ' + userProfile.semester + ' &bull; ' + userProfile.branch : '') + '</p></div>' +
+    '<div class="grid-4">' + stats.map(function(s) {
+      return '<div class="glass-card stat-card"><div><div class="stat-label">' + s.label + '</div><div class="stat-value">' + s.value + '</div></div>' +
+        '<div class="stat-icon" style="background:' + s.bg + '">' + s.icon + '</div></div>';
+    }).join('') + '</div>' +
+    '<div class="grid-2">' +
+    '<div class="glass-card card-padded"><div class="section-title">📅 Today\'s Schedule</div>' +
+    schedule.map(function(c) {
+      return '<div class="list-item"><span style="font-size:1rem;">🕐</span><div style="flex:1"><div style="font-weight:600;font-size:0.9rem;">' + c.subject + '</div>' +
+        '<div style="font-size:0.78rem;color:var(--muted);">' + c.time + ' &bull; Room ' + c.room + '</div></div><span class="badge badge-blue">Today</span></div>';
+    }).join('') + '</div>' +
+    '<div class="glass-card card-padded"><div class="section-title">📢 Announcements</div>' +
+    notices.map(function(a) { return '<div class="list-item"><span>🔔</span><span>' + a + '</span></div>'; }).join('') +
+    '</div></div></div>';
+}
+
+function renderTimetable() {
+  var days = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+  var schedule = {
+    Monday:    [['09:00','Data Structures','A-201'],['11:00','Web Development','Lab-3'],['02:00','Discrete Maths','A-105']],
+    Tuesday:   [['10:00','DBMS','B-202'],['01:00','OS Lab','Lab-1']],
+    Wednesday: [['09:00','Computer Networks','A-301'],['11:00','Web Development','Lab-3'],['03:00','Software Engg','A-201']],
+    Thursday:  [['09:00','Data Structures','A-201'],['12:00','DBMS Lab','Lab-2']],
+    Friday:    [['10:00','Computer Networks','A-301'],['02:00','Seminar','Hall-A']]
+  };
+  var rows = days.map(function(day) {
+    var classes = (schedule[day] || []).map(function(c) {
+      return '<div style="background:rgba(79,110,247,0.06);border-radius:10px;padding:0.5rem 0.75rem;min-width:155px;">' +
+        '<div style="font-weight:600;font-size:0.87rem;">' + c[1] + '</div>' +
+        '<div style="font-size:0.76rem;color:var(--muted);">' + c[0] + ' &bull; ' + c[2] + '</div></div>';
+    }).join('');
+    if (!classes) classes = '<span style="color:var(--muted);font-size:0.85rem;">No classes</span>';
+    return '<tr><td style="font-weight:700;white-space:nowrap;width:100px;">' + day + '</td>' +
+      '<td><div style="display:flex;flex-wrap:wrap;gap:0.5rem;">' + classes + '</div></td></tr>';
+  }).join('');
+  return '<div class="glass-card card-padded"><div class="section-title">📅 Weekly Timetable</div><div class="table-wrap">' +
+    '<table><thead><tr><th>Day</th><th>Classes</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+}
+
+function renderEvents() {
+  var events = [
+    { title: 'Annual Hackathon 2025', date: 'Apr 10–11', type: 'Competition', desc: 'Register now! Teams of 2–4. Prizes worth Rs. 1 lakh.', color: 'badge-purple' },
+    { title: 'Cultural Fest – Utsav', date: 'Apr 18–20', type: 'Cultural', desc: 'Dance, music, drama & more. Entry free for all students.', color: 'badge-amber' },
+    { title: 'Placement Drive – TCS', date: 'Apr 5', type: 'Placement', desc: 'Eligible: CSE, IT branches. CGPA 7.0 and above.', color: 'badge-green' },
+    { title: 'Guest Lecture: AI in Industry', date: 'Mar 30', type: 'Academic', desc: 'Speaker from Google DeepMind. 11 AM, Seminar Hall.', color: 'badge-blue' },
+    { title: 'Blood Donation Camp', date: 'Apr 2', type: 'Social', desc: 'Organised by NSS. Venue: Sports Ground.', color: 'badge-red' }
+  ];
+  var cards = events.map(function(e) {
+    return '<div style="border:1.5px solid var(--border);border-radius:12px;padding:1rem 1.25rem;background:rgba(255,255,255,0.5);">' +
+      '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;">' +
+      '<div><div style="font-weight:700;font-size:0.97rem;margin-bottom:0.25rem;">' + e.title + '</div>' +
+      '<div style="font-size:0.83rem;color:var(--muted);">' + e.desc + '</div></div>' +
+      '<div style="text-align:right;flex-shrink:0;"><span class="badge ' + e.color + '">' + e.type + '</span>' +
+      '<div style="font-size:0.8rem;color:var(--muted);margin-top:0.3rem;">📅 ' + e.date + '</div></div></div></div>';
+  }).join('');
+  return '<div class="glass-card card-padded"><div class="section-title">🎉 Upcoming Events & Announcements</div><div class="space-y">' + cards + '</div></div>';
+}
+
+function renderResults() {
+  var subjects = [
+    { name: 'Data Structures', marks: 88, grade: 'A' },
+    { name: 'Web Development', marks: 74, grade: 'B+' },
+    { name: 'Database Management', marks: 91, grade: 'A+' },
+    { name: 'Computer Networks', marks: 67, grade: 'B' },
+    { name: 'Operating Systems', marks: 80, grade: 'A' },
+    { name: 'Discrete Mathematics', marks: 72, grade: 'B+' }
+  ];
+  var gradeColors = { 'A+': 'badge-green', 'A': 'badge-green', 'B+': 'badge-blue', 'B': 'badge-blue', 'C': 'badge-amber', 'D': 'badge-red' };
+  var stats = [
+    { label: 'Current GPA', value: '3.8', icon: '🏆', bg: '#f3e8ff' },
+    { label: 'Semester Rank', value: '#12', icon: '📈', bg: '#dbeafe' },
+    { label: 'Total Credits', value: '72', icon: '📋', bg: '#dcfce7' }
+  ];
+  var bars = subjects.map(function(s) {
+    var color = s.marks >= 85 ? 'var(--accent)' : s.marks >= 70 ? 'var(--primary)' : 'var(--amber)';
+    return '<div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">' +
+      '<span style="font-size:0.9rem;font-weight:600;">' + s.name + '</span>' +
+      '<div style="display:flex;align-items:center;gap:0.5rem;"><span style="font-size:0.85rem;color:var(--muted);">' + s.marks + '/100</span>' +
+      '<span class="badge ' + (gradeColors[s.grade] || 'badge-blue') + '">' + s.grade + '</span></div></div>' +
+      '<div class="progress-bar"><div class="progress-fill" style="width:' + s.marks + '%;background:' + color + '"></div></div></div>';
+  }).join('');
+  return '<div class="space-y">' +
+    '<div class="grid-3">' + stats.map(function(s) {
+      return '<div class="glass-card stat-card"><div><div class="stat-label">' + s.label + '</div><div class="stat-value">' + s.value + '</div></div>' +
+        '<div class="stat-icon" style="background:' + s.bg + '">' + s.icon + '</div></div>';
+    }).join('') + '</div>' +
+    '<div class="glass-card card-padded"><div class="section-title">📊 Subject-wise Performance</div><div style="display:flex;flex-direction:column;gap:0.85rem;">' + bars + '</div></div></div>';
+}
+
+function renderAssignments() {
+  var assignments = [
+    { title: 'Binary Tree Implementation', subject: 'Data Structures', due: 'Mar 30', status: 'Pending' },
+    { title: 'REST API with Node.js', subject: 'Web Development', due: 'Apr 2', status: 'Submitted' },
+    { title: 'ER Diagram for Library System', subject: 'DBMS', due: 'Apr 5', status: 'Pending' },
+    { title: 'Network Topology Report', subject: 'Computer Networks', due: 'Apr 8', status: 'Graded' },
+    { title: 'Process Scheduling Simulation', subject: 'Operating Systems', due: 'Apr 12', status: 'Pending' }
+  ];
+  var statusColors = { Pending: 'badge-amber', Submitted: 'badge-blue', Graded: 'badge-green' };
+  var rows = assignments.map(function(a) {
+    return '<tr><td style="font-weight:600;">' + a.title + '</td><td style="color:var(--muted);">' + a.subject + '</td>' +
+      '<td style="color:var(--muted);">' + a.due + '</td><td><span class="badge ' + (statusColors[a.status] || 'badge-blue') + '">' + a.status + '</span></td></tr>';
+  }).join('');
+  var notes = [
+    { title: 'AVL Trees & Rotations', subject: 'Data Structures', pages: '12 pages' },
+    { title: 'SQL Joins Cheatsheet', subject: 'DBMS', pages: '5 pages' },
+    { title: 'HTTP Methods Overview', subject: 'Web Dev', pages: '8 pages' },
+    { title: 'OSI Model Layers', subject: 'Networks', pages: '10 pages' }
+  ];
+  var noteCards = notes.map(function(n) {
+    return '<div style="border:1.5px solid var(--border);border-radius:12px;padding:1rem;background:rgba(255,255,255,0.5);cursor:pointer;">' +
+      '<div style="font-size:1.5rem;margin-bottom:0.5rem;">📄</div>' +
+      '<div style="font-weight:700;font-size:0.9rem;margin-bottom:0.2rem;">' + n.title + '</div>' +
+      '<div style="font-size:0.8rem;color:var(--muted);">' + n.subject + ' &bull; ' + n.pages + '</div></div>';
+  }).join('');
+  return '<div class="space-y">' +
+    '<div class="glass-card card-padded"><div class="section-title">📚 Assignments</div><div class="table-wrap">' +
+    '<table><thead><tr><th>Assignment</th><th>Subject</th><th>Due Date</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>' +
+    '<div class="glass-card card-padded"><div class="section-title">📝 Study Notes</div><div class="grid-2">' + noteCards + '</div></div></div>';
+}
+
+function renderFees() {
+  var stats = [
+    { label: 'Total Fees', value: 'Rs. 1,20,000', icon: '💰', bg: '#dbeafe' },
+    { label: 'Amount Paid', value: 'Rs. 80,000', icon: '✅', bg: '#dcfce7' },
+    { label: 'Balance Due', value: 'Rs. 40,000', icon: '⚠️', bg: '#fef9c3' }
+  ];
+  var payments = [
+    ['Jan 5, 2025','Tuition Fee – Sem 5','Rs. 60,000','Paid'],
+    ['Jan 5, 2025','Exam Fee – Sem 5','Rs. 2,500','Paid'],
+    ['Dec 10, 2024','Library Fee','Rs. 1,000','Paid'],
+    ['Apr 15, 2025','Tuition Fee – Sem 6','Rs. 60,000','Pending'],
+    ['Apr 15, 2025','Hostel Fee','Rs. 40,000','Pending']
+  ];
+  var docs = ['Fee Receipt – Sem 5','Scholarship Certificate','Bonafide Certificate','No Dues Certificate'];
+  return '<div class="space-y">' +
+    '<div class="grid-3">' + stats.map(function(s) {
+      return '<div class="glass-card stat-card"><div><div class="stat-label">' + s.label + '</div><div class="stat-value" style="font-size:1.3rem;">' + s.value + '</div></div>' +
+        '<div class="stat-icon" style="background:' + s.bg + '">' + s.icon + '</div></div>';
+    }).join('') + '</div>' +
+    '<div class="glass-card card-padded"><div class="section-title">💳 Payment History</div><div class="table-wrap">' +
+    '<table><thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead><tbody>' +
+    payments.map(function(r) {
+      return '<tr><td style="color:var(--muted);">' + r[0] + '</td><td style="font-weight:600;">' + r[1] + '</td>' +
+        '<td style="font-weight:700;">' + r[2] + '</td><td><span class="badge ' + (r[3]==='Paid'?'badge-green':'badge-amber') + '">' + r[3] + '</span></td></tr>';
+    }).join('') + '</tbody></table></div></div>' +
+    '<div class="glass-card card-padded"><div class="section-title">📄 Important Documents</div><div class="grid-2">' +
+    docs.map(function(d) {
+      return '<div class="list-item" style="cursor:pointer;border:1.5px solid var(--border);border-radius:12px;">' +
+        '<span style="font-size:1.4rem;">📄</span><div style="flex:1;"><div style="font-weight:600;font-size:0.88rem;">' + d + '</div>' +
+        '<div style="font-size:0.77rem;color:var(--muted);">PDF</div></div>' +
+        '<span style="color:var(--primary);font-size:0.82rem;font-weight:600;">&#x2193; Download</span></div>';
+    }).join('') + '</div></div></div>';
+}
+
+function renderComplaints() {
+  var complaints = [
+    { id: 'C001', title: 'WiFi connectivity issues in Lab-2', category: 'Infrastructure', status: 'Resolved', date: 'Mar 10' },
+    { id: 'C002', title: 'Canteen food quality has declined', category: 'Canteen', status: 'In Progress', date: 'Mar 18' },
+    { id: 'C003', title: 'Projector not working in A-201', category: 'Equipment', status: 'Pending', date: 'Mar 22' }
+  ];
+  var statusColors = { Resolved: 'badge-green', 'In Progress': 'badge-blue', Pending: 'badge-amber' };
+  var rows = complaints.map(function(c) {
+    return '<tr><td style="font-weight:700;color:var(--primary);">' + c.id + '</td><td>' + c.title + '</td>' +
+      '<td style="color:var(--muted);">' + c.category + '</td><td style="color:var(--muted);">' + c.date + '</td>' +
+      '<td><span class="badge ' + (statusColors[c.status]||'badge-blue') + '">' + c.status + '</span></td></tr>';
+  }).join('');
+  return '<div class="space-y">' +
+    '<div class="glass-card card-padded"><div class="section-title">➕ Submit a Complaint</div>' +
+    '<div class="form-group"><label>Category</label><select class="select-input" id="comp-category">' +
+    '<option>Infrastructure</option><option>Canteen</option><option>Equipment</option><option>Academic</option><option>Administrative</option><option>Other</option>' +
+    '</select></div>' +
+    '<div class="form-group"><label>Subject</label><input class="form-input" id="comp-title" placeholder="Brief description of the issue" /></div>' +
+    '<div class="form-group"><label>Details</label><textarea class="form-input" id="comp-desc" rows="4" placeholder="Describe the issue in detail..." style="resize:vertical;"></textarea></div>' +
+    '<button class="btn btn-primary" style="width:auto;padding:0.7rem 2rem;" onclick="submitComplaint()">Submit Complaint</button>' +
+    '<div id="comp-success" class="hidden" style="margin-top:0.75rem;padding:0.75rem;background:#dcfce7;border-radius:10px;color:#16a34a;font-size:0.87rem;font-weight:600;">✅ Your complaint has been submitted successfully!</div></div>' +
+    '<div class="glass-card card-padded"><div class="section-title">📋 My Complaints</div><div class="table-wrap">' +
+    '<table><thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Date</th><th>Status</th></tr></thead>' +
+    '<tbody id="complaints-tbody">' + rows + '</tbody></table></div></div></div>';
+}
+
+function submitComplaint() {
+  var title = document.getElementById('comp-title').value.trim();
+  var category = document.getElementById('comp-category').value;
+  if (!title) { alert('Please enter a subject for your complaint.'); return; }
+  var tbody = document.getElementById('complaints-tbody');
+  var newId = 'C' + String(Date.now()).slice(-3);
+  var today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  var row = document.createElement('tr');
+  row.innerHTML = '<td style="font-weight:700;color:var(--primary);">' + newId + '</td><td>' + title + '</td>' +
+    '<td style="color:var(--muted);">' + category + '</td><td style="color:var(--muted);">' + today + '</td>' +
+    '<td><span class="badge badge-amber">Pending</span></td>';
+  tbody.prepend(row);
+  document.getElementById('comp-title').value = '';
+  document.getElementById('comp-desc').value = '';
+  var suc = document.getElementById('comp-success');
+  suc.classList.remove('hidden');
+  setTimeout(function() { suc.classList.add('hidden'); }, 3500);
+}
+
+function renderProfile() {
+  var initial = userProfile && userProfile.fullName ? userProfile.fullName[0].toUpperCase() : '?';
+  var fields = [
+    ['Full Name', userProfile ? userProfile.fullName : ''],
+    ['Email', currentUser ? currentUser.email : ''],
+    ['Current Year', userProfile ? userProfile.currentYear : ''],
+    ['Semester', userProfile ? 'Semester ' + userProfile.semester : ''],
+    ['Branch', userProfile ? userProfile.branch : ''],
+    ['Roll No.', 'CSE-2022-047']
+  ];
+  return '<div class="glass-card card-padded">' +
+    '<div style="display:flex;align-items:center;gap:1.25rem;margin-bottom:1.75rem;">' +
+    '<div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#7c3aed);display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;flex-shrink:0;">' + initial + '</div>' +
+    '<div><h3 style="font-size:1.2rem;margin-bottom:0.2rem;">' + (userProfile ? userProfile.fullName : '') + '</h3>' +
+    '<p style="color:var(--muted);font-size:0.87rem;">' + (userProfile ? userProfile.branch : '') + '</p></div></div>' +
+    '<div class="grid-2">' + fields.map(function(f) {
+      return '<div style="padding:1rem;background:rgba(255,255,255,0.6);border-radius:12px;border:1.5px solid var(--border);">' +
+        '<div style="font-size:0.76rem;color:var(--muted);margin-bottom:0.25rem;">' + f[0] + '</div>' +
+        '<div style="font-weight:600;font-size:0.93rem;">' + (f[1] || '—') + '</div></div>';
+    }).join('') + '</div></div>';
+}
+
+/* ── AI ASSISTANT ── */
+function toggleAI() {
+  aiOpen = !aiOpen;
+  var modal = document.getElementById('ai-modal');
+  if (aiOpen) {
+    modal.classList.remove('hidden');
+    if (aiMessages.length === 0) {
+      addBotMessage('Hi! 👋 I\'m your Smart Campus AI. Ask me about your schedule, results, fees, events, or anything campus-related!');
+    }
+  } else {
+    modal.classList.add('hidden');
+  }
+}
+
+function addBotMessage(text) {
+  aiMessages.push({ role: 'bot', text: text });
+  renderAIMessages();
+}
+
+function renderAIMessages() {
+  var container = document.getElementById('ai-messages');
+  container.innerHTML = aiMessages.map(function(m) {
+    return '<div class="msg ' + (m.role === 'bot' ? 'msg-bot' : 'msg-user') + '">' + m.text + '</div>';
+  }).join('');
+  container.scrollTop = container.scrollHeight;
+}
+
+function sendAI() {
+  var input = document.getElementById('ai-input');
+  var text = input.value.trim();
+  if (!text) return;
+  aiMessages.push({ role: 'user', text: text });
+  input.value = '';
+  renderAIMessages();
+  var container = document.getElementById('ai-messages');
+  var typingId = 'typing-' + Date.now();
+  container.innerHTML += '<div class="msg msg-bot" id="' + typingId + '"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>';
+  container.scrollTop = container.scrollHeight;
+  setTimeout(function() {
+    var reply = getAIReply(text.toLowerCase());
+    var el = document.getElementById(typingId);
+    if (el) el.remove();
+    addBotMessage(reply);
+  }, 800 + Math.random() * 500);
+}
+
+function getAIReply(q) {
+  if (q.includes('attendance')) return 'Your current attendance is 92% 📊. You need at least 75% to be eligible for exams. Great job keeping it up!';
+  if (q.includes('exam') || q.includes('test') || q.includes('midterm')) return 'You have 3 upcoming exams 📝. Midterms are scheduled for next month. Check the Results section for your past scores.';
+  if (q.includes('timetable') || q.includes('schedule') || q.includes('class') || q.includes('today')) return 'Today\'s classes: Data Structures (9 AM, A-201), Web Dev (11 AM, Lab-3), DBMS (2 PM, B-105). Check Timetable for the full week! 📅';
+  if (q.includes('fee') || q.includes('dues') || q.includes('payment') || q.includes('money')) return 'You have Rs. 40,000 in pending fees 💰. Due date: April 15. Go to Fees & Admin for the full breakdown.';
+  if (q.includes('gpa') || q.includes('result') || q.includes('grade') || q.includes('marks')) return 'Your current GPA is 3.8 🏆! Top subject: DBMS (91/100). Check Results for all scores.';
+  if (q.includes('event') || q.includes('fest') || q.includes('hackathon') || q.includes('placement')) return 'Upcoming: Hackathon Apr 10–11, Cultural Fest Apr 18–20, TCS Placement Drive Apr 5. Check Events for full details!';
+  if (q.includes('assignment') || q.includes('homework') || q.includes('task')) return 'You have 3 pending assignments. Closest deadline: Binary Tree Implementation due Mar 30. See the Assignments section!';
+  if (q.includes('complain') || q.includes('issue') || q.includes('problem')) return 'Submit a complaint anytime in the Complaint Box. Your complaint C003 (projector issue) is currently Pending.';
+  if (q.includes('library')) return 'New library hours: 8 AM – 10 PM 📚. You can borrow up to 5 books at a time. Happy studying!';
+  if (q.includes('hello') || q.includes('hi') || q.includes('hey')) return 'Hello! 👋 How can I help you today? Ask me about your schedule, fees, results, events, and more!';
+  if (q.includes('help') || q.includes('what can you')) return 'I can help you with:\n• Attendance & timetable\n• Exam results & GPA\n• Fee dues & payments\n• Events & announcements\n• Assignments\n• Campus complaints';
+  return 'Great question! For detailed information, check the relevant section in the sidebar. Try asking about attendance, fees, results, upcoming events, or assignments! 😊';
+}
+
+/* ── INIT ── */
+window.onload = function() { showScreen('screen-login'); };
+</script>
+</body>
+</html>
